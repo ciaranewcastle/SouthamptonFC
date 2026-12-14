@@ -1,0 +1,190 @@
+---
+title: "Did Southampton FC Score More Goals at Home or Away? (2025/26)"
+format: html
+author: "Ciara Newcastle"
+---
+
+## Data Origins
+
+The data was obtained from Football-Data.co.uk and contains match results and statistics from the 2025/26 English Championship season. The original dataset contains 552 matches and 132 variables, including match results, match statistics and betting odds. Full variable definitions can be found at <https://www.football-data.co.uk/notes.txt.>
+
+The variables relevant to this analysis are outlined below.
+
+| Variable | Description               | R data type     | Statistical type      |
+|------------------|------------------|------------------|------------------|
+| Date     | Date of the match         | Character (chr) | Temporal              |
+| HomeTeam | Name of the home team     | Character (chr) | Categorical (nominal) |
+| AwayTeam | Name of the away team     | Character (chr) | Categorical (nominal) |
+| FTHG     | Full-time home team goals | Double (dbl)    | Numerical (discrete)  |
+| FTAG     | Full-time away team goals | Double (dbl)    | Numerical (discrete)  |
+
+```{r}
+#| message: false
+
+# load packages
+library(tidyverse)
+library(here)
+
+# read in the raw data
+raw_data <- read_csv(here("RawData", "E1_2526.csv"))
+
+# familiarising myself with the data
+dim(raw_data) # 552 rows and 132 columns
+names(raw_data) # column names
+glimpse(raw_data) # data types 
+head(raw_data) # first six rows
+```
+
+## Research Question
+
+Did Southampton FC score more goals at home or away during the 2025/26 Championship season?
+
+## Data Preparation
+
+The original dataset contained 552 matches and 132 variables, including other teams and betting odds. However, a lot of this information was not relevant to the research question, therefore, the dataset was cleaned to only include the necessary variables to investigate the goals scored by Southampton home and away. The data was also cleaned to only include matches that Southampton played in. New variables were created to identify the match `venue` and `opponent`, as well as new variables for `goals_scored` and `goals_conceded` as the original full-time home goals (`FTHG)`, and full-time away goals (`FTAG`) represented different teams depending on the match venue. The match date was changed to a recognised format and the dataset was cleaned by only keeping the variables required for analysis.
+
+The following table describes the variables in the cleaned dataset.
+
+| Variable | Description | R data type | Statistical type |
+|------------------|------------------|------------------|------------------|
+| date | Match date | Date | Temporal |
+| venue | Home or away | Factor (fct) | Categorical (nominal) |
+| opponent | Opposing team | Character (chr) | Categorical (nominal) |
+| goals_scored | Goals scored by Southampton | Double (dbl) | Numerical (discrete) |
+| goals_conceded | Goals conceded by Southampton | Double (dbl) | Numerical (discrete) |
+
+```{r}
+# only keeping Southampton matches and the relevant columns
+saints <- raw_data %>%
+  select(Date, HomeTeam, AwayTeam, FTHG, FTAG) %>%
+  filter(HomeTeam == "Southampton" | AwayTeam == "Southampton")
+
+# making every row from Southampton's perspective
+saints <- saints %>% 
+  mutate(
+    venue = ifelse(HomeTeam == "Southampton", "Home", "Away"), # identify whether Southampton played home or away
+    opponent = ifelse(venue == "Home", AwayTeam, HomeTeam), # identify the opposing team
+    goals_scored = ifelse(venue == "Home", FTHG, FTAG), # record Southampton's goals depending on the match venue
+    goals_conceded = ifelse(venue == "Home", FTAG, FTHG), # record the opponent's goals depending on the match venue
+    date = as.Date(Date, format = "%d/%m/%Y"), # changing match dates to a recognised format
+    venue = factor(venue, levels = c("Home", "Away")) # creating home and away into separate categories
+  ) %>%
+  select(date, venue, opponent, goals_scored, goals_conceded)
+
+# checking the data was cleaned correctly
+nrow(saints) # 46 matches
+table(saints$venue) # 23 home matches, 23 away matches
+colSums(is.na(saints)) # 0 missing values
+sum(duplicated(saints)) # 0 duplicated rows
+# checking the range of goals scored and conceded
+range(saints$goals_scored) 
+range(saints$goals_conceded)
+# checking for potential outliers in goals scored
+boxplot.stats(saints$goals_scored)$out
+head(saints) # show the first six rows of the cleaned dataset
+
+# saving the cleaned data
+write_csv(saints, here("ProcessedData", "southampton_2526_clean.csv"))
+```
+
+The cleaned dataset contained 46 matches, consisting of 23 home matches and 23 away matches. No missing values or duplicated rows were identified. Goals scored ranged from 0 to 5 and goals conceded ranged from 0 to 4, indicating that all values were realistic. Four potential outliers were identified but were retained as they represent plausible football match outcomes.
+
+Descriptive statistics for home and away matches were then calculated separately, including the number of matches, total goals scored, mean goals scored, median goals scored, and maximum goals scored. This shows Southampton's scoring performance and allows any trends in this performance at home and away venues to be identified.
+
+```{r}
+# calculating statistics for goals scored home and away
+goals_summary <- saints %>%
+  group_by(venue) %>% # separate matches into home and away
+  summarise(
+    matches = n(), # count the number of matches
+    total_goals = sum(goals_scored), # calculate total goals scored
+    mean_goals = mean(goals_scored), # calculate average goals per match 
+    median_goals = median(goals_scored), # calculate the middle value
+    max_goals = max(goals_scored) # maximum goals scored in one match
+  )
+goals_summary # show summary statistics
+```
+
+## Visualisation
+
+A bar chart was created to compare the average number of goals scored per match at home and away. This provides a clear visual comparison between the two venues and helps answer the research question directly.
+
+```{r}
+#| message: false # hiding messages when the code runs
+#| warning: false # hiding warnings when the code runs
+
+library(plotly) # loading a package to make the graph interactive
+
+# creating a bar chart
+plot1 <- ggplot(goals_summary, aes(x = venue, y = mean_goals)) +
+  
+# adding bars to show the average goals at each venue
+  geom_col(aes(text = round(mean_goals, 2), fill = venue), 
+           colour = "black", width = 0.6) +
+  scale_fill_manual(values = c("Home" = "#D71920",
+                               "Away" = "white")) +
+  
+# add the graph title, axis labels and legend title
+  labs(title = "Average Goals Scored: Home vs Away",
+       x = "Venue",
+       y = "Average Goals per Match",
+       fill = "Venue") +
+  
+# change the background of the chart to grey
+  theme_grey() +
+  theme(
+    plot.title = element_text(size = 16, face = "bold"),
+    axis.title = element_text(size = 12, face = "bold"),
+    panel.grid = element_blank()
+  )
+
+# convert the bar chart into an interactive Plotly graph
+# only show the rounded average goals when hovering over a bar
+ggplotly(plot1, tooltip = "text")
+```
+
+A boxplot was created to examine the distribution of goals scored across individual home and away matches. Unlike the bar chart, which only compares average goals, the boxplot provides additional information about the median, variability and potential outliers in goal scoring performance.
+
+```{r}
+# create a boxplot
+plot2 <- ggplot(data = saints, aes(x = venue, y = goals_scored, fill = venue)) +
+# add boxplots to show the distribution of goals scored at home and away
+  geom_boxplot() +
+# changing the colours
+  scale_fill_manual(values = c("Home" = "#D71920", "Away" = "white")) +
+# add the graph title and axis labels
+  labs(title = "Goals Scored in Each Match by Venue",
+       x = "Venue",
+       y = "Goals Scored") +
+# change the appearance of the graph, title and axis titles
+  theme_grey() +
+theme(
+  plot.title = element_text(size = 16, face = "bold"),
+  axis.title = element_text(size = 12, face = "bold"),
+  panel.grid = element_blank()
+)
+# convert the boxplot into an interactive Plotly graph
+# show the venue and scoring values when hovering over the boxplot
+ggplotly(plot2, tooltip = c("x", "y"))
+```
+
+The bar chart and boxplot were combined into a single interactive visualisation to allow the average and distribution of goals scored to be compared side by side. The colours red and white were chosen to represent Southampton FC's team colours. Interactivity allows users to hover over the graphs to explore the values in more detail.
+
+```{r}
+# converting each ggplot to a plotly object
+plotly_bar <- ggplotly(plot1, tooltip = "text")
+plotly_boxplot <- ggplotly(plot2, tooltip = c("x", "y"))
+
+# combining them with subplot
+subplot(plotly_bar, plotly_boxplot, nrows = 1)
+```
+
+## Summary
+
+The aim of this project was to investigate whether Southampton FC scored more goals at home or away during the 2025/26 English Championship season. The findings showed that Southampton scored more goals away from home, scoring a total of 44 away goals compared to 38 home goals.
+
+The bar chart showed that Southampton also scored a higher average of 1.91 goals per away match compared to 1.65 goals per home match. The boxplot further supported these findings, showing that the median number of goals scored was higher in away matches (2) than in home matches (1). However, the maximum number of goals scored in a single match was the same across both venues (5).
+
+Overall, the findings suggest that Southampton were more successful at scoring goals away from home during the 2025/26 season. However, as the analysis was descriptive, it cannot determine whether this difference was statistically significant.
+
+Future analysis could investigate whether this pattern is consistent across multiple seasons. Additional factors, such as shots on target, could also be considered to better understand differences in goal scoring performance between home and away matches. Future analysis could also investigate whether Southampton won more matches at home or away.
