@@ -22,7 +22,7 @@ The data was cleaned and filtered to include only Southampton FC's 46 league mat
 This project was developed using R (version 4.6.1) and the following packages:
 
 - tidyverse (version 2.0.0) – data cleaning, manipulation, and visualisation.
-- here (version 1.0.2 )– managing file paths to improve reproducibility.
+- here (version 1.0.2 ) – managing file paths to improve reproducibility.
 - plotly (version 4.12.1) – creating interactive visualisations.
 
 The R and package versions are documented to support the reproducibility of the analysis.
