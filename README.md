@@ -19,12 +19,13 @@ The data was cleaned and filtered to include only Southampton FC's 46 league mat
 
 ## R Packages
 
-The following R packages were used:
+This project was developed using R (version 4.6.1) and the following packages:
 
-- tidyverse – data cleaning, manipulation and visualisation.
-- here – managing file paths to improve reproducibility.
-- plotly – creating interactive visualisations.
+- tidyverse (version 2.0.0) – data cleaning, manipulation, and visualisation.
+- here (version 1.0.2 )– managing file paths to improve reproducibility.
+- plotly (version 4.12.1) – creating interactive visualisations.
 
+The R and package versions are documented to support the reproducibility of the analysis.
 ## Reproducing the Analysis
 
 To reproduce this analysis, download the GitHub repository, open the project in RStudio, install the required R packages and render the Quarto document.

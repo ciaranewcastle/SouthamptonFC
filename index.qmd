@@ -6,7 +6,13 @@ author: "Ciara Newcastle"
 
 ## Data Origins
 
-The data was obtained from Football-Data.co.uk and contains match results and statistics from the 2025/26 English Championship season. The original dataset contains 552 matches and 132 variables, including match results, match statistics and betting odds. Full variable definitions can be found at <https://www.football-data.co.uk/notes.txt.>
+The data was obtained from Football-Data.co.uk (n.d.) contains match results and statistics from the 2025/26 English Championship season. Football-Data.co.uk compiles football results from several external sources, including BBC Football, ESPN, Sporting Life, and Flashscore. The data is publicly available in CSV format.
+
+The original dataset contains 552 matches and 132 variables, including match results, match statistics and betting odds. Full variable definitions can be found at <https://football-data.co.uk/notes.txt>
+
+**Data source citation:**
+
+Football-Data.co.uk. (n.d.). *English Championship football results and statistics: 2025/26 season* \[Data set\]. <https://www.football-data.co.uk/englandm.php>
 
 The variables relevant to this analysis are outlined below.
 
@@ -139,8 +145,10 @@ plot1 <- ggplot(goals_summary, aes(x = venue, y = mean_goals)) +
   )
 
 # convert the bar chart into an interactive Plotly graph
-# only show the rounded average goals when hovering over a bar
-ggplotly(plot1, tooltip = "text")
+plotly_bar <- ggplotly(plot1, tooltip = "text")
+
+# display the interactive bar chart
+plotly_bar
 ```
 
 A boxplot was created to examine the distribution of goals scored across individual home and away matches. Unlike the bar chart, which only compares average goals, the boxplot provides additional information about the median, variability and potential outliers in goal scoring performance.
@@ -163,19 +171,20 @@ theme(
   axis.title = element_text(size = 12, face = "bold"),
   panel.grid = element_blank()
 )
+
 # convert the boxplot into an interactive Plotly graph
-# show the venue and scoring values when hovering over the boxplot
-ggplotly(plot2, tooltip = c("x", "y"))
+plotly_boxplot <- ggplotly(plot2, tooltip = c("x", "y"))
+
+# display the interactive boxplot
+plotly_boxplot
 ```
+
+### Final Visualisation
 
 The bar chart and boxplot were combined into a single interactive visualisation to allow the average and distribution of goals scored to be compared side by side. The colours red and white were chosen to represent Southampton FC's team colours. Interactivity allows users to hover over the graphs to explore the values in more detail.
 
 ```{r}
-# converting each ggplot to a plotly object
-plotly_bar <- ggplotly(plot1, tooltip = "text")
-plotly_boxplot <- ggplotly(plot2, tooltip = c("x", "y"))
-
-# combining them with subplot
+# combine both interactive graphs into a single visualisation
 subplot(plotly_bar, plotly_boxplot, nrows = 1)
 ```
 
@@ -185,6 +194,8 @@ The aim of this project was to investigate whether Southampton FC scored more go
 
 The bar chart showed that Southampton also scored a higher average of 1.91 goals per away match compared to 1.65 goals per home match. The boxplot further supported these findings, showing that the median number of goals scored was higher in away matches (2) than in home matches (1). However, the maximum number of goals scored in a single match was the same across both venues (5).
 
-Overall, the findings suggest that Southampton were more successful at scoring goals away from home during the 2025/26 season. However, as the analysis was descriptive, it cannot determine whether this difference was statistically significant.
+These findings suggest that Southampton were more successful at scoring goals away from home during the 2025/26 season. However, as the analysis was descriptive, it cannot determine whether this difference was statistically significant.
 
-Future analysis could investigate whether this pattern is consistent across multiple seasons. Additional factors, such as shots on target, could also be considered to better understand differences in goal scoring performance between home and away matches. Future analysis could also investigate whether Southampton won more matches at home or away.
+Although Southampton scored more goals in away games than home games, the difference was relatively small, at six goals across the season. The analysis also did not account for other factors that may influence goal scoring performance, such as shots on target or the strength of the opposition. Considering these additional factors could provide a better understanding of the differences in goal scoring performances between home and away matches. In addition, as the data was collected from a single season, the findings may not be representative of Southampton's performance across other seasons. Therefore, future analysis could investigate whether this pattern is consistent across multiple seasons. Furthermore, future analysis could also investigate whether Southampton won more matches at home or away, rather than just the goals scored at each venue.
+
+Overall, although Southampton demonstrated better goal scoring performances away from home during the 2025/26 season, further analysis is needed to determine whether this reflects a consistent pattern in their overall performance.
