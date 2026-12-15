@@ -185,7 +185,16 @@ The bar chart and boxplot were combined into a single interactive visualisation 
 
 ```{r}
 # combine both interactive graphs into a single visualisation
-subplot(plotly_bar, plotly_boxplot, nrows = 1)
+subplot(plotly_bar, plotly_boxplot,
+        nrows = 1,
+        titleX = TRUE,
+        titleY = TRUE,
+        margin = 0.07) %>%
+  layout(
+    title = "<b>Southampton FC: Home vs Away Goals (2025/26)</b>",
+    yaxis = list(title = "<b>Average Goals per Match</b>"),
+    yaxis2 = list(title = "<b>Goals Scored</b>")
+  )
 ```
 
 ## Summary
